@@ -275,13 +275,6 @@ function renderStep1(container, ctx) {
         <div class="road-stop-pole">
           ${svgBusStop(trip.origin)}
         </div>
-        ${
-          customPhotos.bus_606
-            ? `<div class="road-photo-thumb">
-                ${renderPhotoFrame('bus_606', customPhotos, svgBus606({ busNumber: '606' }), '606 公車照片')}
-               </div>`
-            : ''
-        }
         <div id="step1-bus-mover" class="bus-mover">
           ${svgBus606({ busNumber: currentBus })}
         </div>
@@ -311,10 +304,18 @@ function renderStep1(container, ctx) {
     currentBus = busNum;
     numEl.textContent = busNum;
     moverEl.classList.remove('is-at-stop', 'is-leaving');
-    moverEl.innerHTML = svgBus606({
-      busNumber: busNum,
-      subtitle: busNum === '606' ? '大都會客運' : '臺北市公車',
-    });
+    if (busNum === '606') {
+      moverEl.innerHTML = `
+        <div class="bus-photo-mover-frame">
+          ${renderPhotoFrame('bus_606', customPhotos, svgBus606({ busNumber: '606', subtitle: '大都會客運' }), '606 號公車')}
+        </div>
+      `;
+    } else {
+      moverEl.innerHTML = svgBus606({
+        busNumber: busNum,
+        subtitle: '臺北市公車',
+      });
+    }
 
     // Trigger slide-in to stop
     requestAnimationFrame(() => {
@@ -385,14 +386,19 @@ function renderStep2(container, ctx) {
 
   container.innerHTML = `
     <div class="step-layout">
-      <div class="road-stage">
-        <div class="road-lane-dashes"></div>
-        <div class="road-stop-pole">
-          ${renderPhotoFrame('bus_stop', customPhotos, svgBusStop(trip.origin), '')}
+      <div class="wave-stage-grid">
+        <div class="wave-stop-card">
+          ${renderPhotoFrame('bus_stop', customPhotos, svgBusStop(trip.origin), `${trip.origin} 公車站`)}
+          <div id="wave-hand-badge" class="wave-badge-overlay is-hidden" aria-hidden="true">✋ 招手中！</div>
         </div>
-        <div id="wave-hand-badge" class="wave-badge is-hidden" aria-hidden="true">✋</div>
-        <div id="step2-bus-mover" class="bus-mover is-approaching">
-          ${svgBus606({ busNumber: '606', doorOpen: false })}
+
+        <div class="road-stage wave-road-stage">
+          <div class="road-lane-dashes"></div>
+          <div id="step2-bus-mover" class="bus-mover is-approaching">
+            <div class="bus-photo-mover-frame">
+              ${renderPhotoFrame('bus_606', customPhotos, svgBus606({ busNumber: '606', doorOpen: false }), '606 公車來了')}
+            </div>
+          </div>
         </div>
       </div>
 
@@ -421,14 +427,18 @@ function renderStep2(container, ctx) {
     moverEl.classList.add('is-at-stop');
 
     const id = setTimeout(() => {
-      moverEl.innerHTML = svgBus606({ busNumber: '606', doorOpen: true, highlightDoor: true });
+      moverEl.innerHTML = `
+        <div class="bus-photo-mover-frame">
+          ${renderPhotoFrame('bus_606', customPhotos, svgBus606({ busNumber: '606', doorOpen: true, highlightDoor: true }), '606 公車已停妥開門')}
+        </div>
+      `;
       audioManager.playSuccess();
       audioManager.speak('太棒了！公車停下來開門了');
       onStepComplete({
         title: '太棒了！606 公車停下來了！',
         subtitle: '前門已經打開，準備排隊上車',
       });
-    }, 850);
+    }, 750);
     timers.push(id);
   };
 

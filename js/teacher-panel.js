@@ -12,6 +12,11 @@ import {
 
 const STYLE_ELEMENT_ID = 'teacher-panel-styles';
 
+const BUILTIN_DEFAULT_PHOTOS = {
+  bus_606: './assets/bus-606.jpg',
+  bus_stop: './assets/bus-stop-ntse.jpg',
+};
+
 const PANEL_STYLES = `
 .tp-overlay {
   position: fixed;
@@ -525,6 +530,12 @@ const PANEL_STYLES = `
   color: #15803d;
 }
 
+.tp-photo-badge.is-builtin {
+  background: #ffffff;
+  border-color: #1d4ed8;
+  color: #1d4ed8;
+}
+
 .tp-photo-preview {
   width: 100%;
   height: 140px;
@@ -961,21 +972,30 @@ export class TeacherPanel {
 
   _renderPhotoCardsHtml() {
     return PHOTO_SLOTS.map((slot) => {
-      const photoUrl = this.photos[slot.id] || null;
-      const hasPhoto = Boolean(photoUrl);
+      const customPhotoUrl = this.photos[slot.id] || null;
+      const hasCustomPhoto = Boolean(customPhotoUrl);
+      const builtinPhotoUrl = BUILTIN_DEFAULT_PHOTOS[slot.id] || null;
+      const previewUrl = customPhotoUrl || builtinPhotoUrl;
+      const hasPreviewImage = Boolean(previewUrl);
+      const badgeClass = hasCustomPhoto ? 'is-custom' : builtinPhotoUrl ? 'is-builtin' : '';
+      const badgeLabel = hasCustomPhoto
+        ? '已用自訂照片'
+        : builtinPhotoUrl
+          ? '內建實景照片'
+          : '預設插圖';
       return `
         <div class="tp-photo-card" data-slot-card="${escapeHtml(slot.id)}">
           <div class="tp-photo-card-head">
             <div class="tp-photo-name">${escapeHtml(slot.label)}</div>
-            <span class="tp-photo-badge ${hasPhoto ? 'is-custom' : ''}">
-              ${hasPhoto ? '已用實景照片' : '預設插畫'}
+            <span class="tp-photo-badge ${badgeClass}">
+              ${badgeLabel}
             </span>
           </div>
-          <div class="tp-photo-preview ${hasPhoto ? 'has-image' : ''}">
+          <div class="tp-photo-preview ${hasPreviewImage ? 'has-image' : ''}">
             ${
-              hasPhoto
-                ? `<img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(slot.label)}預覽">`
-                : '<span>目前使用預設插畫</span>'
+              hasPreviewImage
+                ? `<img src="${escapeHtml(previewUrl)}" alt="${escapeHtml(slot.label)}預覽" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline';"><span style="display:none;">目前使用預設插圖</span>`
+                : '<span>目前使用預設插圖</span>'
             }
           </div>
           <div class="tp-photo-actions">
@@ -995,7 +1015,7 @@ export class TeacherPanel {
               type="button"
               class="tp-btn tp-btn--secondary"
               data-restore-slot="${escapeHtml(slot.id)}"
-              ${hasPhoto ? '' : 'disabled'}
+              ${hasCustomPhoto ? '' : 'disabled'}
             >還原預設</button>
           </div>
         </div>
@@ -1288,7 +1308,9 @@ export class TeacherPanel {
           this.photos = await getAllPhotos();
           this._refreshPhotoSection();
           this.onPhotosChanged({ ...this.photos });
-          this._showStatus('已還原為預設插畫');
+          this._showStatus(
+            BUILTIN_DEFAULT_PHOTOS[slotId] ? '已還原為內建實景照片' : '已還原為預設插圖'
+          );
         } catch (err) {
           console.error('[teacher-panel] 還原照片失敗：', err);
           this._showStatus('還原失敗，請稍後再試', { isWarn: true });
@@ -1357,7 +1379,7 @@ export class TeacherPanel {
           this.photos = {};
           this._refreshPhotoSection();
           this.onPhotosChanged({});
-          this._showStatus('已將全部場景還原為預設插畫');
+          this._showStatus('已將全部場景還原為預設圖片');
         } catch (err) {
           console.error('[teacher-panel] 清除全部照片失敗：', err);
           this._showStatus('清除照片失敗，請稍後再試', { isWarn: true });
