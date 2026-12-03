@@ -13,19 +13,13 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
-export const DEFAULT_PHOTOS = {
-  bus_606: './assets/bus-606.jpg',
-  bus_stop: './assets/bus-stop-ntse.jpg',
-};
-
 /**
- * Renders a real-photo frame when customPhotos[slotId] or DEFAULT_PHOTOS[slotId] exists,
+ * Renders a real-photo frame when customPhotos[slotId] exists,
  * automatically falling back to fallbackSvgHtml if absent or broken.
  */
 export function renderPhotoFrame(slotId, customPhotos, fallbackSvgHtml, caption = '') {
   const safeCaption = escapeHtml(caption);
-  const photoUrl =
-    (customPhotos && customPhotos[slotId]) || DEFAULT_PHOTOS[slotId] || '';
+  const photoUrl = customPhotos && customPhotos[slotId] ? customPhotos[slotId] : '';
   const captionHtml = safeCaption
     ? `<div class="photo-frame-caption">${safeCaption}</div>`
     : '';
